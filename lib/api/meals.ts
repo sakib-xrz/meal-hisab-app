@@ -37,7 +37,7 @@ function normalizeMealSummary(raw: ApiMealSummary): MealSummary {
 type ApiMealMemberRow = {
   memberId: string;
   fullName: string;
-  roomNo?: string | null;
+  phone?: string | null;
   mealEntryId?: string | null;
   breakfast?: unknown;
   lunch?: unknown;
@@ -49,7 +49,7 @@ function normalizeMealMemberRow(raw: ApiMealMemberRow): MealMemberRow {
   return {
     memberId: raw.memberId,
     fullName: raw.fullName,
-    roomNo: raw.roomNo,
+    phone: raw.phone,
     mealEntryId: raw.mealEntryId,
     breakfast: toMealCount(raw.breakfast),
     lunch: toMealCount(raw.lunch),

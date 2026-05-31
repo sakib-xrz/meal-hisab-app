@@ -63,7 +63,7 @@ function MealRow({
               {row.fullName}
             </Text>
             <Text className="font-sans text-xs text-muted" numberOfLines={1}>
-              {row.roomNo ? `Room ${row.roomNo}` : "No room assigned"}
+              {row.phone ? `${row.phone}` : "N/A"}
             </Text>
           </View>
         </View>

@@ -97,7 +97,7 @@ export interface MemberApiRow {
 export interface MealMemberRow {
   memberId: string;
   fullName: string;
-  roomNo?: string | null;
+  phone?: string | null;
   mealEntryId?: string | null;
   breakfast: number;
   lunch: number;
