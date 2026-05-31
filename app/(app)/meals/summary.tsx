@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { Text, View } from "react-native";
 
+import { StaggerList } from "@/components/ui/animated-view";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -9,7 +10,6 @@ import { MetricTile } from "@/components/ui/metric-tile";
 import { Screen } from "@/components/ui/screen";
 import { SectionHeader } from "@/components/ui/section-header";
 import { ShimmerCard, ShimmerMetricTile } from "@/components/ui/shimmer";
-import { StaggerList } from "@/components/ui/animated-view";
 import { useMealsSummary } from "@/lib/queries/meals";
 import {
   formatDisplayDate,
@@ -82,9 +82,9 @@ export default function MealSummaryScreen() {
                     <Badge label={`${m.total} total`} variant="primary" />
                   </View>
                   <View className="flex-row flex-wrap gap-2">
-                    <Badge label={`B ${m.breakfast}`} variant="muted" />
-                    <Badge label={`L ${m.lunch}`} variant="accent" />
-                    <Badge label={`D ${m.dinner}`} variant="default" />
+                    <Badge label={`Breakfast: ${m.breakfast}`} variant="accent" />
+                    <Badge label={`Lunch: ${m.lunch}`} variant="accent" />
+                    <Badge label={`Dinner: ${m.dinner}`} variant="accent" />
                   </View>
                 </Card>
               ))}
@@ -103,9 +103,9 @@ export default function MealSummaryScreen() {
                     <Badge label={`${d.total} total`} variant="primary" />
                   </View>
                   <View className="flex-row flex-wrap gap-2">
-                    <Badge label={`B ${d.breakfast}`} variant="muted" />
-                    <Badge label={`L ${d.lunch}`} variant="accent" />
-                    <Badge label={`D ${d.dinner}`} variant="default" />
+                    <Badge label={`Breakfast: ${d.breakfast}`} variant="accent" />
+                    <Badge label={`Lunch: ${d.lunch}`} variant="accent" />
+                    <Badge label={`Dinner: ${d.dinner}`} variant="accent" />
                   </View>
                 </Card>
               ))}

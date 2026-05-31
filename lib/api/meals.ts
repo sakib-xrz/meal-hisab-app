@@ -38,6 +38,7 @@ type ApiMealMemberRow = {
   memberId: string;
   fullName: string;
   phone?: string | null;
+  avatarUrl?: string | null;
   mealEntryId?: string | null;
   breakfast?: unknown;
   lunch?: unknown;
@@ -50,6 +51,7 @@ function normalizeMealMemberRow(raw: ApiMealMemberRow): MealMemberRow {
     memberId: raw.memberId,
     fullName: raw.fullName,
     phone: raw.phone,
+    avatarUrl: raw.avatarUrl,
     mealEntryId: raw.mealEntryId,
     breakfast: toMealCount(raw.breakfast),
     lunch: toMealCount(raw.lunch),

@@ -98,6 +98,7 @@ export interface MealMemberRow {
   memberId: string;
   fullName: string;
   phone?: string | null;
+  avatarUrl?: string | null;
   mealEntryId?: string | null;
   breakfast: number;
   lunch: number;

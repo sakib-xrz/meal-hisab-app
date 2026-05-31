@@ -54,7 +54,7 @@ function MealRow({
     <View className="py-4">
       <View className="mb-3 flex-row items-center justify-between">
         <View className="mr-3 flex-1 flex-row items-center">
-          <Avatar name={row.fullName} size="sm" className="mr-3" />
+          <Avatar uri={row.avatarUrl} name={row.fullName} size="sm" className="mr-3" />
           <View className="flex-1">
             <Text
               className="font-sans text-base font-semibold text-foreground"

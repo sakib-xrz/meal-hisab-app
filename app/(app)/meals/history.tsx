@@ -1,18 +1,18 @@
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { Link, router } from "expo-router";
 import { useState } from "react";
-import { Alert, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import Toast from "react-native-toast-message";
 
 import { ActionRow } from "@/components/ui/action-row";
+import { StaggerList } from "@/components/ui/animated-view";
 import { Badge } from "@/components/ui/badge";
+import { ConfirmSheet, useBottomSheetModal } from "@/components/ui/bottom-sheet-modal";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { Screen } from "@/components/ui/screen";
-import { ConfirmSheet, useBottomSheetModal } from "@/components/ui/bottom-sheet-modal";
 import { ShimmerCard } from "@/components/ui/shimmer";
-import { FadeIn, StaggerList } from "@/components/ui/animated-view";
 import { useAuth } from "@/context/auth-provider";
 import { ApiError } from "@/lib/api/client";
 import type { MealEntry } from "@/lib/api/types";
@@ -48,9 +48,9 @@ function MealHistoryCard({
         <Badge label={`${entry.total} total`} variant="primary" />
       </View>
       <View className="flex-row flex-wrap gap-2">
-        <Badge label={`B ${entry.breakfast}`} variant="muted" />
-        <Badge label={`L ${entry.lunch}`} variant="accent" />
-        <Badge label={`D ${entry.dinner}`} variant="default" />
+        <Badge label={`Breakfast: ${entry.breakfast}`} variant="accent" />
+        <Badge label={`Lunch: ${entry.lunch}`} variant="accent" />
+        <Badge label={`Dinner: ${entry.dinner}`} variant="accent" />
       </View>
       {entry.note ? (
         <Text className="mt-1 font-sans text-sm italic text-muted">

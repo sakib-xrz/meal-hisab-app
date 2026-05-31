@@ -1,11 +1,12 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
-import { Alert, View } from "react-native";
+import { View } from "react-native";
 import Toast from "react-native-toast-message";
 
+import { FadeIn } from "@/components/ui/animated-view";
+import { ConfirmSheet, useBottomSheetModal } from "@/components/ui/bottom-sheet-modal";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { ConfirmSheet, useBottomSheetModal } from "@/components/ui/bottom-sheet-modal";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { Input } from "@/components/ui/input";
@@ -13,7 +14,6 @@ import { Label } from "@/components/ui/label";
 import { MealStepper } from "@/components/ui/meal-stepper";
 import { Screen } from "@/components/ui/screen";
 import { Shimmer, ShimmerEditMeal } from "@/components/ui/shimmer";
-import { FadeIn } from "@/components/ui/animated-view";
 import { useAuth } from "@/context/auth-provider";
 import { ApiError } from "@/lib/api/client";
 import {
@@ -52,7 +52,7 @@ export default function EditMealEntryScreen() {
           dinner: m.dinner,
           total: m.breakfast + m.lunch + m.dinner,
           note: m.note,
-          member: { fullName: m.fullName, roomNo: m.roomNo },
+          member: { fullName: m.fullName, phone: m.phone },
         }))[0]
     : undefined;
 
