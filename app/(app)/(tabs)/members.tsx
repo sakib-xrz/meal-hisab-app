@@ -154,7 +154,7 @@ export default function MembersScreen() {
                   className="p-4 shadow-sm border border-border/40"
                 >
                   <View className="mb-3 flex-row items-center">
-                    <Avatar name={member.fullName} size="sm" className="mr-3" />
+                    <Avatar uri={member.avatarUrl} name={member.fullName} size="sm" className="mr-3" />
                     <View className="flex-1">
                       <Text
                         className="font-sans text-base font-semibold text-foreground"
