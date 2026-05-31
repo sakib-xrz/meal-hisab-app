@@ -2,6 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { PNG } = require("pngjs");
 
+// eslint-disable-next-line no-undef
 const OUT_DIR = path.join(__dirname, "..", "assets", "images");
 
 const COLORS = {
