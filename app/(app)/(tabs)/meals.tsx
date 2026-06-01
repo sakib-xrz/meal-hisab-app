@@ -20,6 +20,7 @@ import { MealStepper } from "@/components/ui/meal-stepper";
 import { Screen } from "@/components/ui/screen";
 import { ShimmerMealRow } from "@/components/ui/shimmer";
 import { useAuth } from "@/context/auth-provider";
+import { usePullToRefresh } from "@/hooks/use-pull-to-refresh";
 import { ApiError } from "@/lib/api/client";
 import type { MealMemberRow } from "@/lib/api/types";
 import {
@@ -137,6 +138,7 @@ export default function MealsScreen() {
   } | null>(null);
 
   const sheetQuery = useDailyMealSheet(date);
+  const { onRefresh } = usePullToRefresh(() => sheetQuery.refetch());
   const deleteMutation = useDeleteMealEntry();
   const sheetReady = sheetQuery.data
     ? isSameApiDate(sheetQuery.data.date, date)
@@ -240,8 +242,7 @@ export default function MealsScreen() {
       <Screen
         title="Daily meals"
         subtitle={formatDisplayDate(date)}
-        refreshing={sheetQuery.isRefetching}
-        onRefresh={() => sheetQuery.refetch()}
+        onRefresh={onRefresh}
         contentClassName="pt-2"
         footer={
           isManagerOrAbove ? (

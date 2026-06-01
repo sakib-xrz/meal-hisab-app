@@ -16,6 +16,7 @@ import { QRProfileCard } from "@/components/ui/qr-profile-card";
 import { Screen } from "@/components/ui/screen";
 import { SegmentControl } from "@/components/ui/segment-control";
 import { useAuth } from "@/context/auth-provider";
+import { usePullToRefresh } from "@/hooks/use-pull-to-refresh";
 import { ApiError } from "@/lib/api/client";
 import { useCreateMess } from "@/lib/queries/mess";
 
@@ -36,7 +37,8 @@ const TAB_OPTIONS: { value: OnboardingTab; label: string }[] = [
 
 export default function CreateMessScreen() {
   const [tab, setTab] = useState<OnboardingTab>("create");
-  const { user, setMessIdState, signOut } = useAuth();
+  const { user, setMessIdState, signOut, refreshUser } = useAuth();
+  const { onRefresh } = usePullToRefresh(refreshUser);
   const createMessMutation = useCreateMess();
   const {
     control,
@@ -75,6 +77,7 @@ export default function CreateMessScreen() {
   return (
     <Screen
       keyboardAvoid
+      onRefresh={onRefresh}
       hero={
         <BrandHero
           subtitle="Set up your mess and start the monthly count"

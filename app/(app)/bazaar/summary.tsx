@@ -10,6 +10,7 @@ import { MetricTile } from "@/components/ui/metric-tile";
 import { Screen } from "@/components/ui/screen";
 import { SectionHeader } from "@/components/ui/section-header";
 import { ShimmerCard, ShimmerMetricTile } from "@/components/ui/shimmer";
+import { usePullToRefresh } from "@/hooks/use-pull-to-refresh";
 import { useBazaarSummary } from "@/lib/queries/bazaars";
 import {
   formatDisplayDate,
@@ -21,6 +22,9 @@ import { formatBdt } from "@/lib/utils/format";
 export default function BazaarSummaryScreen() {
   const { from, to } = getMonthRange();
   const summaryQuery = useBazaarSummary(from, to);
+  const { onRefresh } = usePullToRefresh(() =>
+    summaryQuery.refetch(),
+  );
 
   const summary = summaryQuery.data;
   const hasData = Boolean(
@@ -37,8 +41,7 @@ export default function BazaarSummaryScreen() {
     <Screen
       edges={[]}
       subtitle={`${formatShortDate(from)} - ${formatShortDate(to)}`}
-      refreshing={summaryQuery.isRefetching}
-      onRefresh={() => summaryQuery.refetch()}
+      onRefresh={onRefresh}
     >
       {summaryQuery.error ? (
         <ErrorState

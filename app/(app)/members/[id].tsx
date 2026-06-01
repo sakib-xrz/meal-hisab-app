@@ -17,6 +17,7 @@ import { SegmentControl } from "@/components/ui/segment-control";
 import { FadeIn, StaggerList } from "@/components/ui/animated-view";
 import { ApiError } from "@/lib/api/client";
 import type { MemberStatus, RoleKey } from "@/lib/api/types";
+import { usePullToRefresh } from "@/hooks/use-pull-to-refresh";
 import {
   useMembers,
   useRemoveMember,
@@ -60,6 +61,9 @@ export default function EditMemberScreen() {
   const removeMutation = useRemoveMember();
 
   const membersQuery = useMembers({ limit: 50 });
+  const { onRefresh } = usePullToRefresh(() =>
+    membersQuery.refetch(),
+  );
   const member = membersQuery.data?.find((m) => m.id === id);
   const isLeft = member?.status === "LEFT";
   const isOwner = member?.roleKey === "OWNER";
@@ -166,7 +170,7 @@ export default function EditMemberScreen() {
 
   if (!member) {
     return (
-      <Screen edges={[]}>
+      <Screen edges={[]} onRefresh={onRefresh}>
         <EmptyState title="Not found" description="Member not found." />
       </Screen>
     );
@@ -177,6 +181,7 @@ export default function EditMemberScreen() {
       <Screen
       edges={[]}
       subtitle={isLeft ? "This member has left" : undefined}
+      onRefresh={onRefresh}
       keyboardAvoid
       footer={
         !isLeft && !isOwner ? (

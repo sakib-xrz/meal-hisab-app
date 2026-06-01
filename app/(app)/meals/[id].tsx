@@ -15,6 +15,7 @@ import { MealStepper } from "@/components/ui/meal-stepper";
 import { Screen } from "@/components/ui/screen";
 import { Shimmer, ShimmerEditMeal } from "@/components/ui/shimmer";
 import { useAuth } from "@/context/auth-provider";
+import { usePullToRefresh } from "@/hooks/use-pull-to-refresh";
 import { ApiError } from "@/lib/api/client";
 import {
   useDailyMealSheet,
@@ -38,6 +39,12 @@ export default function EditMealEntryScreen() {
 
   const listQuery = useMealsList(range.from, range.to);
   const dailyQuery = useDailyMealSheet(dateParam ?? "", Boolean(dateParam));
+  const { onRefresh } = usePullToRefresh(async () => {
+    await Promise.all([
+      listQuery.refetch(),
+      dateParam ? dailyQuery.refetch() : Promise.resolve(),
+    ]);
+  });
 
   const entryFromList = listQuery.data?.entries.find((e) => e.id === id);
   const entryFromDaily = dateParam
@@ -131,7 +138,7 @@ export default function EditMealEntryScreen() {
 
   if (!isManagerOrAbove) {
     return (
-      <Screen edges={[]}>
+      <Screen edges={[]} onRefresh={onRefresh}>
         <EmptyState
           title="Access denied"
           description="You do not have permission to edit meals."
@@ -144,6 +151,7 @@ export default function EditMealEntryScreen() {
     return (
       <Screen
         edges={[]}
+        onRefresh={onRefresh}
         keyboardAvoid
         footer={
           <View className="gap-3">
@@ -159,7 +167,7 @@ export default function EditMealEntryScreen() {
 
   if (!entry) {
     return (
-      <Screen edges={[]}>
+      <Screen edges={[]} onRefresh={onRefresh}>
         <EmptyState title="Not found" description="Meal entry not found." />
       </Screen>
     );
@@ -172,6 +180,7 @@ export default function EditMealEntryScreen() {
       <Screen
       edges={[]}
       subtitle={`${formatDisplayDate(entry.mealDate)} - ${entry.member.fullName}`}
+      onRefresh={onRefresh}
       keyboardAvoid
       footer={
         <View className="gap-3">

@@ -19,6 +19,7 @@ import { ErrorState } from "@/components/ui/error-state";
 import { Screen } from "@/components/ui/screen";
 import { ShimmerCard } from "@/components/ui/shimmer";
 import { useAuth } from "@/context/auth-provider";
+import { usePullToRefresh } from "@/hooks/use-pull-to-refresh";
 import { ApiError } from "@/lib/api/client";
 import type { BazaarEntry } from "@/lib/api/types";
 import { useBazaarsList, useDeleteBazaarEntry } from "@/lib/queries/bazaars";
@@ -67,7 +68,9 @@ function BazaarEntryCard({
         <Badge label={formatBdt(entry.totalAmount)} variant="primary" />
       </View>
       {entry.note ? (
-        <Text className="font-sans text-sm italic text-muted">{entry.note}</Text>
+        <Text className="font-sans text-sm italic text-muted">
+          {entry.note}
+        </Text>
       ) : null}
 
       {canEdit ? (
@@ -108,6 +111,7 @@ export default function BazaarScreen() {
   const deleteSheet = useBottomSheetModal();
 
   const listQuery = useBazaarsList(from, to);
+  const { onRefresh } = usePullToRefresh(() => listQuery.refetch());
   const entries = listQuery.data?.entries ?? [];
 
   const handleEdit = (entry: BazaarEntry) => {
@@ -148,8 +152,7 @@ export default function BazaarScreen() {
       <Screen
         title="Bazaar"
         subtitle={`${formatShortDate(from)} - ${formatShortDate(to)}`}
-        refreshing={listQuery.isRefetching}
-        onRefresh={() => listQuery.refetch()}
+        onRefresh={onRefresh}
         contentClassName="pt-2"
         footer={
           isManagerOrAbove ? (
@@ -215,7 +218,7 @@ export default function BazaarScreen() {
             className="mt-4"
             title="Monthly summary"
             subtitle="Totals by buyer and date"
-            icon="analytics"
+            icon="shopping-bag"
             tone="accent"
           />
         </Link>

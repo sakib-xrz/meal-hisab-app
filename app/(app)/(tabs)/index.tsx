@@ -14,6 +14,8 @@ import { Screen } from "@/components/ui/screen";
 import { ShimmerCard, ShimmerMetricTile } from "@/components/ui/shimmer";
 import { Brand } from "@/constants/theme";
 import { useAuth } from "@/context/auth-provider";
+import { usePullToRefreshQueries } from "@/hooks/use-pull-to-refresh";
+import { queryKeys } from "@/lib/query-keys";
 import { useCurrentMess, useMessStats } from "@/lib/queries/mess";
 import { formatBdt, formatMealRate } from "@/lib/utils/format";
 
@@ -23,7 +25,7 @@ export default function DashboardScreen() {
   const messQuery = useCurrentMess();
   const statsQuery = useMessStats();
 
-  const isRefreshing = messQuery.isRefetching || statsQuery.isRefetching;
+  const { onRefresh } = usePullToRefreshQueries(queryKeys.mess.all);
   const isLoading = messQuery.isLoading || statsQuery.isLoading;
 
   const refetch = () => {
@@ -38,8 +40,7 @@ export default function DashboardScreen() {
   return (
     <Screen
       contentClassName="pt-4"
-      refreshing={isRefreshing}
-      onRefresh={refetch}
+      onRefresh={onRefresh}
       greeting={{ name: user?.name }}
     >
       {/* Hero card with gradient */}
@@ -168,15 +169,16 @@ export default function DashboardScreen() {
             <ActionRow
               title="Meal summary"
               subtitle="Monthly member breakdown"
-              icon="analytics"
+              icon="restaurant"
               tone="accent"
             />
           </Link>
-          <Link href="/(app)/meals/history" asChild>
+          <Link href="/(app)/bazaar/summary" asChild>
             <ActionRow
-              title="Meal history"
-              subtitle="Review and edit entries"
-              icon="history"
+              title="Bazaar summary"
+              subtitle="Monthly bazaar breakdown"
+              icon="shopping-bag"
+              tone="accent"
             />
           </Link>
         </View>

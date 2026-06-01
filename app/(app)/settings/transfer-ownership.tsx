@@ -13,6 +13,7 @@ import { Screen } from "@/components/ui/screen";
 import { ConfirmSheet, useBottomSheetModal } from "@/components/ui/bottom-sheet-modal";
 import { FadeIn, StaggerList } from "@/components/ui/animated-view";
 import { useAuth } from "@/context/auth-provider";
+import { usePullToRefresh } from "@/hooks/use-pull-to-refresh";
 import { ApiError } from "@/lib/api/client";
 import { useMembers } from "@/lib/queries/members";
 import { useTransferOwnership } from "@/lib/queries/mess";
@@ -23,6 +24,9 @@ export default function TransferOwnershipScreen() {
   const transferSheet = useBottomSheetModal();
 
   const membersQuery = useMembers({ status: "ACTIVE", limit: 50 });
+  const { onRefresh } = usePullToRefresh(() =>
+    membersQuery.refetch(),
+  );
   const transferMutation = useTransferOwnership();
 
   const handleSelectCandidate = (memberId: string, fullName: string) => {
@@ -55,7 +59,7 @@ export default function TransferOwnershipScreen() {
 
   if (!isOwner) {
     return (
-      <Screen edges={[]}>
+      <Screen edges={[]} onRefresh={onRefresh}>
         <EmptyState
           title="Access denied"
           description="Only the mess owner can transfer ownership."
@@ -72,8 +76,7 @@ export default function TransferOwnershipScreen() {
       <Screen
       edges={[]}
       subtitle="Select a member with a linked app account"
-      refreshing={membersQuery.isRefetching}
-      onRefresh={() => membersQuery.refetch()}
+      onRefresh={onRefresh}
     >
       <FadeIn delay={50}>
         <Card variant="glass" className="mb-5 border-accent-soft/75 bg-accent-soft/40">

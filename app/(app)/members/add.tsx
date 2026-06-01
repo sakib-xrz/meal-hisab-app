@@ -17,6 +17,8 @@ import {
   type QRScanResult,
 } from "@/components/ui/qr-scanner-sheet";
 import { Screen } from "@/components/ui/screen";
+import { useAuth } from "@/context/auth-provider";
+import { usePullToRefresh } from "@/hooks/use-pull-to-refresh";
 import { SegmentControl } from "@/components/ui/segment-control";
 import { ApiError } from "@/lib/api/client";
 import { isDuplicateMemberError, type AddMemberInput } from "@/lib/api/members";
@@ -54,6 +56,8 @@ const ROLE_OPTIONS: { value: RoleKey; label: string }[] = [
 ];
 
 export default function AddMemberScreen() {
+  const { refreshUser } = useAuth();
+  const { onRefresh } = usePullToRefresh(refreshUser);
   const addMutation = useAddMember();
   const scannerRef = useRef<QRScannerSheetRef>(null);
   const addRequestLockedRef = useRef(false);
@@ -139,7 +143,7 @@ export default function AddMemberScreen() {
   };
 
   return (
-    <Screen edges={[]} keyboardAvoid>
+    <Screen edges={[]} keyboardAvoid onRefresh={onRefresh}>
       <Text className="mb-4 font-sans text-sm leading-5 text-muted">
         Add by phone to link a registered user, or enter a full name for a
         manual profile. Managers can assign roles; owners cannot be created

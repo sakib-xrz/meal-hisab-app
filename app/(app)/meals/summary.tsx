@@ -10,6 +10,7 @@ import { MetricTile } from "@/components/ui/metric-tile";
 import { Screen } from "@/components/ui/screen";
 import { SectionHeader } from "@/components/ui/section-header";
 import { ShimmerCard, ShimmerMetricTile } from "@/components/ui/shimmer";
+import { usePullToRefresh } from "@/hooks/use-pull-to-refresh";
 import { useMealsSummary } from "@/lib/queries/meals";
 import {
   formatDisplayDate,
@@ -21,6 +22,9 @@ export default function MealSummaryScreen() {
   const { from, to } = getMonthRange();
 
   const summaryQuery = useMealsSummary(from, to);
+  const { onRefresh } = usePullToRefresh(() =>
+    summaryQuery.refetch(),
+  );
 
   const summary = summaryQuery.data;
   const hasMealData = Boolean(
@@ -36,8 +40,7 @@ export default function MealSummaryScreen() {
     <Screen
       edges={[]}
       subtitle={`${formatShortDate(from)} - ${formatShortDate(to)}`}
-      refreshing={summaryQuery.isRefetching}
-      onRefresh={() => summaryQuery.refetch()}
+      onRefresh={onRefresh}
     >
       {summaryQuery.error ? (
         <ErrorState

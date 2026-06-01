@@ -20,6 +20,7 @@ import { Screen } from "@/components/ui/screen";
 import { SegmentControl } from "@/components/ui/segment-control";
 import { ShimmerRow } from "@/components/ui/shimmer";
 import { useAuth } from "@/context/auth-provider";
+import { usePullToRefresh } from "@/hooks/use-pull-to-refresh";
 import { ApiError } from "@/lib/api/client";
 import type { Member, MemberStatus, RoleKey } from "@/lib/api/types";
 import { useMembers, useRemoveMember } from "@/lib/queries/members";
@@ -64,6 +65,9 @@ export default function MembersScreen() {
     search: search.trim() || undefined,
     limit: 50,
   });
+  const { onRefresh } = usePullToRefresh(() =>
+    membersQuery.refetch(),
+  );
 
   const handleRemove = (member: Member) => {
     setRemoveTarget(member);
@@ -97,8 +101,7 @@ export default function MembersScreen() {
       <Screen
         title="Members"
         subtitle={`${members.length} member${members.length === 1 ? "" : "s"}`}
-        refreshing={membersQuery.isRefetching}
-        onRefresh={() => membersQuery.refetch()}
+        onRefresh={onRefresh}
         contentClassName="pt-2"
         footer={
           isManagerOrAbove ? (

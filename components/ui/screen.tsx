@@ -1,3 +1,4 @@
+import { useCallback, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -15,13 +16,16 @@ import { BrandMark } from "@/components/ui/brand-mark";
 import { Brand } from "@/constants/theme";
 import { cn } from "@/lib/utils/cn";
 
-type ScreenProps = ScrollViewProps & {
+const MIN_REFRESH_MS = 600;
+/** Lock stays until cooldown ends — blocks iOS re-entrant onRefresh when refreshing flips false. */
+const REFRESH_COOLDOWN_MS = 1200;
+
+type ScreenProps = Omit<ScrollViewProps, "refreshControl"> & {
   title?: string;
   subtitle?: string;
   greeting?: { name?: string | null };
   hero?: React.ReactNode;
-  refreshing?: boolean;
-  onRefresh?: () => void;
+  onRefresh?: () => void | Promise<void>;
   keyboardAvoid?: boolean;
   footer?: React.ReactNode;
   contentClassName?: string;
@@ -35,13 +39,24 @@ function getGreeting(): string {
   return "Good evening";
 }
 
+function delay(ms: number) {
+  return new Promise<void>((resolve) => setTimeout(resolve, ms));
+}
+
+function waitForNextFrame() {
+  return new Promise<void>((resolve) => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => resolve());
+    });
+  });
+}
+
 export function Screen({
   title,
   subtitle,
   greeting,
   hero,
   children,
-  refreshing,
   onRefresh,
   keyboardAvoid = false,
   footer,
@@ -49,27 +64,72 @@ export function Screen({
   contentClassName,
   className,
   edges = ["top"],
-  ...props
+  ...scrollProps
 }: ScreenProps) {
+  const scrollRef = useRef<ScrollView>(null);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const refreshLockRef = useRef(false);
+  const onRefreshRef = useRef(onRefresh);
+  onRefreshRef.current = onRefresh;
+
+  const endRefresh = useCallback(async () => {
+    if (Platform.OS === "ios") {
+      scrollRef.current?.scrollTo({ y: 0, animated: false });
+      await waitForNextFrame();
+    }
+    setIsRefreshing(false);
+  }, []);
+
+  const handleRefresh = useCallback(() => {
+    const refresh = onRefreshRef.current;
+    if (!refresh || refreshLockRef.current) return;
+
+    refreshLockRef.current = true;
+    setIsRefreshing(true);
+    const startedAt = Date.now();
+
+    void (async () => {
+      try {
+        await Promise.resolve(refresh());
+      } finally {
+        const elapsed = Date.now() - startedAt;
+        if (elapsed < MIN_REFRESH_MS) {
+          await delay(MIN_REFRESH_MS - elapsed);
+        }
+
+        await endRefresh();
+
+        // iOS often fires onRefresh again when refreshing becomes false; stay locked.
+        await delay(REFRESH_COOLDOWN_MS);
+        refreshLockRef.current = false;
+      }
+    })();
+  }, [endRefresh]);
+
+  const refreshControl = useMemo(
+    () =>
+      onRefresh ? (
+        <RefreshControl
+          refreshing={isRefreshing}
+          onRefresh={handleRefresh}
+          tintColor={Brand.primary}
+          colors={[Brand.primary]}
+          progressBackgroundColor={Brand.surface}
+        />
+      ) : undefined,
+    [handleRefresh, isRefreshing, onRefresh],
+  );
+
   const content = (
     <ScrollView
-      style={styles.flex}
+      ref={scrollRef}
+      {...scrollProps}
+      style={[styles.flex, scrollProps.style]}
       className={cn("flex-1 bg-background", className)}
       contentContainerStyle={contentContainerStyle}
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
-      refreshControl={
-        onRefresh ? (
-          <RefreshControl
-            refreshing={!!refreshing}
-            onRefresh={onRefresh}
-            tintColor={Brand.primary}
-            colors={[Brand.primary]}
-            progressBackgroundColor={Brand.surface}
-          />
-        ) : undefined
-      }
-      {...props}
+      refreshControl={refreshControl}
     >
       <View
         className={cn("px-4 pt-2", contentClassName)}
@@ -77,7 +137,6 @@ export function Screen({
       >
         {hero}
 
-        {/* Greeting header */}
         {greeting ? (
           <View className="mb-2 mt-3">
             <Text className="font-sans text-base text-muted">
@@ -92,7 +151,6 @@ export function Screen({
           </View>
         ) : null}
 
-        {/* Standard title */}
         {title ? (
           <Text className="mb-1 mt-2 font-sans text-3xl font-bold text-foreground">
             {title}

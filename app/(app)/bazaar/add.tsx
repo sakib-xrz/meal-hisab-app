@@ -12,6 +12,7 @@ import {
 } from "@/components/bazaar/bazaar-entry-form";
 import { Button } from "@/components/ui/button";
 import { Screen } from "@/components/ui/screen";
+import { usePullToRefresh } from "@/hooks/use-pull-to-refresh";
 import { ApiError } from "@/lib/api/client";
 import { useCreateBazaarEntry } from "@/lib/queries/bazaars";
 import { useMembers } from "@/lib/queries/members";
@@ -26,6 +27,9 @@ export default function AddBazaarScreen() {
     limit: 50,
     search: buyerSearch.trim() || undefined,
   });
+  const { onRefresh } = usePullToRefresh(() =>
+    membersQuery.refetch(),
+  );
 
   const {
     control,
@@ -69,7 +73,12 @@ export default function AddBazaarScreen() {
   };
 
   return (
-    <Screen edges={[]} keyboardAvoid scrollEnabled={!buyerPickerOpen}>
+    <Screen
+      edges={[]}
+      keyboardAvoid
+      scrollEnabled={!buyerPickerOpen}
+      onRefresh={onRefresh}
+    >
       <BazaarEntryFormIntro />
 
       <BazaarEntryForm

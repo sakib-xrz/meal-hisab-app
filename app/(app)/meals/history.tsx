@@ -14,6 +14,7 @@ import { ErrorState } from "@/components/ui/error-state";
 import { Screen } from "@/components/ui/screen";
 import { ShimmerCard } from "@/components/ui/shimmer";
 import { useAuth } from "@/context/auth-provider";
+import { usePullToRefresh } from "@/hooks/use-pull-to-refresh";
 import { ApiError } from "@/lib/api/client";
 import type { MealEntry } from "@/lib/api/types";
 import { useDeleteMealEntry, useMealsList } from "@/lib/queries/meals";
@@ -96,6 +97,9 @@ export default function MealHistoryScreen() {
   const deleteSheet = useBottomSheetModal();
 
   const historyQuery = useMealsList(from, to);
+  const { onRefresh } = usePullToRefresh(() =>
+    historyQuery.refetch(),
+  );
   const entries = historyQuery.data?.entries ?? [];
 
   const handleEdit = (entry: MealEntry) => {
@@ -136,8 +140,7 @@ export default function MealHistoryScreen() {
       <Screen
       edges={[]}
       subtitle={`${formatShortDate(from)} - ${formatShortDate(to)}`}
-      refreshing={historyQuery.isRefetching}
-      onRefresh={() => historyQuery.refetch()}
+      onRefresh={onRefresh}
     >
       {historyQuery.error ? (
         <ErrorState

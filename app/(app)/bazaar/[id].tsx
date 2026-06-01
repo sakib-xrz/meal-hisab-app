@@ -21,6 +21,7 @@ import { ErrorState } from "@/components/ui/error-state";
 import { Screen } from "@/components/ui/screen";
 import { Shimmer } from "@/components/ui/shimmer";
 import { useAuth } from "@/context/auth-provider";
+import { usePullToRefresh } from "@/hooks/use-pull-to-refresh";
 import { ApiError } from "@/lib/api/client";
 import {
   useBazaarEntry,
@@ -45,6 +46,11 @@ export default function EditBazaarEntryScreen() {
     limit: 50,
     search: buyerSearch.trim() || undefined,
   });
+  const { onRefresh } = usePullToRefresh([
+    () => detailQuery.refetch(),
+    () => listQuery.refetch(),
+    () => membersQuery.refetch(),
+  ]);
 
   const entryFromList = listQuery.data?.entries.find((e) => e.id === id);
   const entry = detailQuery.data ?? entryFromList;
@@ -126,7 +132,7 @@ export default function EditBazaarEntryScreen() {
 
   if (!isManagerOrAbove) {
     return (
-      <Screen edges={[]}>
+      <Screen edges={[]} onRefresh={onRefresh}>
         <EmptyState
           title="Access denied"
           description="You do not have permission to edit bazaar entries."
@@ -139,6 +145,7 @@ export default function EditBazaarEntryScreen() {
     return (
       <Screen
         edges={[]}
+        onRefresh={onRefresh}
         keyboardAvoid
         footer={
           <View className="gap-3">
@@ -156,7 +163,7 @@ export default function EditBazaarEntryScreen() {
 
   if (!entry) {
     return (
-      <Screen edges={[]}>
+      <Screen edges={[]} onRefresh={onRefresh}>
         <EmptyState title="Not found" description="Bazaar entry not found." />
       </Screen>
     );
@@ -167,10 +174,11 @@ export default function EditBazaarEntryScreen() {
   return (
     <>
       <Screen
-        edges={[]}
-        subtitle={`${formatDisplayDate(entry.bazaarDate)} - ${entry.buyer.fullName}`}
-        keyboardAvoid
-        scrollEnabled={!buyerPickerOpen}
+      edges={[]}
+      subtitle={`${formatDisplayDate(entry.bazaarDate)} - ${entry.buyer.fullName}`}
+      onRefresh={onRefresh}
+      keyboardAvoid
+      scrollEnabled={!buyerPickerOpen}
         footer={
           <View className="gap-3">
             <Button

@@ -22,6 +22,7 @@ import { Screen } from "@/components/ui/screen";
 import { SectionHeader } from "@/components/ui/section-header";
 import { Brand } from "@/constants/theme";
 import { useAuth } from "@/context/auth-provider";
+import { usePullToRefresh } from "@/hooks/use-pull-to-refresh";
 import { ApiError } from "@/lib/api/client";
 import {
   useChangePassword,
@@ -78,6 +79,9 @@ export default function SettingsScreen() {
   const [showMessForm, setShowMessForm] = useState(false);
 
   const messQuery = useCurrentMess();
+  const { onRefresh } = usePullToRefresh(async () => {
+    await Promise.all([messQuery.refetch(), refreshUser()]);
+  });
   const updateProfileMutation = useUpdateProfile();
   const changePasswordMutation = useChangePassword();
   const updateAvatarMutation = useUpdateAvatar();
@@ -317,7 +321,7 @@ export default function SettingsScreen() {
 
   return (
     <>
-      <Screen title="Settings">
+      <Screen title="Settings" onRefresh={onRefresh}>
         <FadeIn delay={50}>
           <Card variant="glass" className="mb-4">
             <View className="mb-4 flex-row items-center gap-4">
