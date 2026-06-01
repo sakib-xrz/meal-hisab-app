@@ -1,6 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import {
-  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   RefreshControl,
@@ -203,9 +202,10 @@ export function LoadingScreen({
       style={styles.flex}
       className="flex-1 items-center justify-center bg-background px-8"
     >
-      <BrandMark size="lg" variant="gradient" className="mb-5" />
-      <ActivityIndicator size="large" color={Brand.primary} />
-      <Text className="mt-3 font-sans text-base text-muted">{message}</Text>
+      <View className="items-center justify-center">
+        <BrandMark size="lg" variant="gradient" className="mb-5" />
+        <Text className="mt-3 font-sans text-base text-muted">{message}</Text>
+      </View>
     </SafeAreaView>
   );
 }

@@ -2,22 +2,25 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { Alert, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import Toast from "react-native-toast-message";
 import { z } from "zod";
 
+import { StaggerList } from "@/components/ui/animated-view";
+import {
+  ConfirmSheet,
+  useBottomSheetModal,
+} from "@/components/ui/bottom-sheet-modal";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { ConfirmSheet, useBottomSheetModal } from "@/components/ui/bottom-sheet-modal";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LoadingScreen, Screen } from "@/components/ui/screen";
 import { SegmentControl } from "@/components/ui/segment-control";
-import { FadeIn, StaggerList } from "@/components/ui/animated-view";
+import { usePullToRefresh } from "@/hooks/use-pull-to-refresh";
 import { ApiError } from "@/lib/api/client";
 import type { MemberStatus, RoleKey } from "@/lib/api/types";
-import { usePullToRefresh } from "@/hooks/use-pull-to-refresh";
 import {
   useMembers,
   useRemoveMember,
@@ -61,9 +64,7 @@ export default function EditMemberScreen() {
   const removeMutation = useRemoveMember();
 
   const membersQuery = useMembers({ limit: 50 });
-  const { onRefresh } = usePullToRefresh(() =>
-    membersQuery.refetch(),
-  );
+  const { onRefresh } = usePullToRefresh(() => membersQuery.refetch());
   const member = membersQuery.data?.find((m) => m.id === id);
   const isLeft = member?.status === "LEFT";
   const isOwner = member?.roleKey === "OWNER";
@@ -179,174 +180,173 @@ export default function EditMemberScreen() {
   return (
     <>
       <Screen
-      edges={[]}
-      subtitle={isLeft ? "This member has left" : undefined}
-      onRefresh={onRefresh}
-      keyboardAvoid
-      footer={
-        !isLeft && !isOwner ? (
-          <Button
-            title="Remove member"
-            variant="danger"
-            leftIcon="person-remove"
-            onPress={handleRemove}
-          />
-        ) : undefined
-      }
-    >
-      <Card variant="glass">
-        <StaggerList staggerMs={40} className="mb-4.5">
-          <View>
-            <Label>Full name *</Label>
-            <Controller
-              control={control}
-              name="fullName"
-              render={({ field: { onChange, onBlur, value } }) => (
-                <Input
-                  value={value}
-                  onChangeText={onChange}
-                  onBlur={onBlur}
-                  editable={!isLeft}
-                  error={errors.fullName?.message}
-                />
-              )}
-            />
-          </View>
-
-          <View>
-            <Label>Phone</Label>
-            <Controller
-              control={control}
-              name="phone"
-              render={({ field: { onChange, onBlur, value } }) => (
-                <Input
-                  keyboardType="phone-pad"
-                  value={value}
-                  onChangeText={onChange}
-                  onBlur={onBlur}
-                  editable={!isLeft}
-                />
-              )}
-            />
-          </View>
-
-          <View>
-            <Label>Email</Label>
-            <Controller
-              control={control}
-              name="email"
-              render={({ field: { onChange, onBlur, value } }) => (
-                <Input
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  value={value}
-                  onChangeText={onChange}
-                  onBlur={onBlur}
-                  editable={!isLeft}
-                  error={errors.email?.message}
-                />
-              )}
-            />
-          </View>
-
-          <View>
-            <Label>Room no</Label>
-            <Controller
-              control={control}
-              name="roomNo"
-              render={({ field: { onChange, onBlur, value } }) => (
-                <Input
-                  value={value}
-                  onChangeText={onChange}
-                  onBlur={onBlur}
-                  editable={!isLeft}
-                />
-              )}
-            />
-          </View>
-
-          <View>
-            <Label>Joining date</Label>
-            <Controller
-              control={control}
-              name="joiningDate"
-              render={({ field: { onChange, onBlur, value } }) => (
-                <Input
-                  placeholder="YYYY-MM-DD"
-                  value={value}
-                  onChangeText={onChange}
-                  onBlur={onBlur}
-                  editable={!isLeft}
-                  error={errors.joiningDate?.message}
-                />
-              )}
-            />
-          </View>
-
-          <View>
-            <Label>Leaving date</Label>
-            <Controller
-              control={control}
-              name="leavingDate"
-              render={({ field: { onChange, onBlur, value } }) => (
-                <Input
-                  placeholder="YYYY-MM-DD"
-                  value={value}
-                  onChangeText={onChange}
-                  onBlur={onBlur}
-                  editable={!isLeft}
-                  error={errors.leavingDate?.message}
-                />
-              )}
-            />
-          </View>
-
-          {isOwner ? (
-            <Text className="font-sans text-sm text-muted">
-              Owner - role and status cannot be changed here. Use transfer
-              ownership first.
-            </Text>
-          ) : (
-            <>
-              <View>
-                <Label>Role</Label>
-                <SegmentControl
-                  options={ROLE_OPTIONS}
-                  value={roleKey}
-                  onChange={(v) =>
-                    setValue("roleKey", v as "MEMBER" | "MANAGER")
-                  }
-                  disabled={isLeft}
-                />
-              </View>
-
-              <View>
-                <Label>Status</Label>
-                <SegmentControl
-                  options={STATUS_OPTIONS}
-                  value={status}
-                  onChange={(v) =>
-                    setValue("status", v as "ACTIVE" | "INACTIVE")
-                  }
-                  disabled={isLeft}
-                />
-              </View>
-            </>
-          )}
-
-          {!isLeft ? (
+        edges={[]}
+        subtitle={isLeft ? "This member has left" : undefined}
+        onRefresh={onRefresh}
+        keyboardAvoid
+        footer={
+          !isLeft && !isOwner ? (
             <Button
-              title="Save changes"
-              leftIcon="save"
-              loading={updateMutation.isPending}
-              onPress={handleSubmit(onSubmit)}
-              className="mt-2"
+              title="Remove member"
+              variant="danger"
+              leftIcon="person-remove"
+              onPress={handleRemove}
             />
-          ) : null}
-        </StaggerList>
-      </Card>
+          ) : undefined
+        }
+      >
+        <Card variant="glass">
+          <StaggerList staggerMs={40} className="mb-4.5">
+            <View>
+              <Label>Full name *</Label>
+              <Controller
+                control={control}
+                name="fullName"
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <Input
+                    value={value}
+                    onChangeText={onChange}
+                    onBlur={onBlur}
+                    editable={!isLeft}
+                    error={errors.fullName?.message}
+                  />
+                )}
+              />
+            </View>
 
-    </Screen>
+            <View>
+              <Label>Phone</Label>
+              <Controller
+                control={control}
+                name="phone"
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <Input
+                    keyboardType="phone-pad"
+                    value={value}
+                    onChangeText={onChange}
+                    onBlur={onBlur}
+                    editable={!isLeft}
+                  />
+                )}
+              />
+            </View>
+
+            <View>
+              <Label>Email</Label>
+              <Controller
+                control={control}
+                name="email"
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <Input
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    value={value}
+                    onChangeText={onChange}
+                    onBlur={onBlur}
+                    editable={!isLeft}
+                    error={errors.email?.message}
+                  />
+                )}
+              />
+            </View>
+
+            <View>
+              <Label>Room no</Label>
+              <Controller
+                control={control}
+                name="roomNo"
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <Input
+                    value={value}
+                    onChangeText={onChange}
+                    onBlur={onBlur}
+                    editable={!isLeft}
+                  />
+                )}
+              />
+            </View>
+
+            <View>
+              <Label>Joining date</Label>
+              <Controller
+                control={control}
+                name="joiningDate"
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <Input
+                    placeholder="YYYY-MM-DD"
+                    value={value}
+                    onChangeText={onChange}
+                    onBlur={onBlur}
+                    editable={!isLeft}
+                    error={errors.joiningDate?.message}
+                  />
+                )}
+              />
+            </View>
+
+            <View>
+              <Label>Leaving date</Label>
+              <Controller
+                control={control}
+                name="leavingDate"
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <Input
+                    placeholder="YYYY-MM-DD"
+                    value={value}
+                    onChangeText={onChange}
+                    onBlur={onBlur}
+                    editable={!isLeft}
+                    error={errors.leavingDate?.message}
+                  />
+                )}
+              />
+            </View>
+
+            {isOwner ? (
+              <Text className="font-sans text-sm text-muted">
+                Owner - role and status cannot be changed here. Use transfer
+                ownership first.
+              </Text>
+            ) : (
+              <>
+                <View>
+                  <Label>Role</Label>
+                  <SegmentControl
+                    options={ROLE_OPTIONS}
+                    value={roleKey}
+                    onChange={(v) =>
+                      setValue("roleKey", v as "MEMBER" | "MANAGER")
+                    }
+                    disabled={isLeft}
+                  />
+                </View>
+
+                <View>
+                  <Label>Status</Label>
+                  <SegmentControl
+                    options={STATUS_OPTIONS}
+                    value={status}
+                    onChange={(v) =>
+                      setValue("status", v as "ACTIVE" | "INACTIVE")
+                    }
+                    disabled={isLeft}
+                  />
+                </View>
+              </>
+            )}
+
+            {!isLeft ? (
+              <Button
+                title="Save changes"
+                leftIcon="save"
+                loading={updateMutation.isPending}
+                onPress={handleSubmit(onSubmit)}
+                className="mt-2"
+              />
+            ) : null}
+          </StaggerList>
+        </Card>
+      </Screen>
       <ConfirmSheet
         sheetRef={removeSheet.ref}
         title="Remove member"

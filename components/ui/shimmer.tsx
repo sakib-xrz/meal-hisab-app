@@ -118,10 +118,10 @@ export function ShimmerEditMeal({ className }: { className?: string }) {
   return (
     <View className={cn("gap-4", className)}>
       <ShimmerBase height={16} width="75%" borderRadius={6} />
-      <View className="rounded-2xl border border-border bg-surface p-5">
-        <View className="flex-row justify-between px-2">
+      <View className="rounded-2xl border border-glass-border bg-glass p-4">
+        <View className="flex-row px-2">
           {(["Breakfast", "Lunch", "Dinner"] as const).map((meal) => (
-            <View key={meal} className="items-center">
+            <View key={meal} className="flex-1 items-center">
               <ShimmerBase height={12} width={56} borderRadius={4} className="mb-2" />
               <ShimmerBase height={56} width={72} borderRadius={12} />
             </View>
