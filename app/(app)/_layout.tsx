@@ -30,6 +30,21 @@ export default function AppLayout() {
         options={stackHeaderOptions("Edit Meal")}
       />
       <Stack.Screen
+        name="bazaar/add"
+        options={{
+          presentation: "modal",
+          ...stackHeaderOptions("Add Bazaar"),
+        }}
+      />
+      <Stack.Screen
+        name="bazaar/[id]"
+        options={stackHeaderOptions("Edit Bazaar")}
+      />
+      <Stack.Screen
+        name="bazaar/summary"
+        options={stackHeaderOptions("Bazaar Summary")}
+      />
+      <Stack.Screen
         name="settings/transfer-ownership"
         options={stackHeaderOptions("Transfer Ownership")}
       />

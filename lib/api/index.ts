@@ -2,6 +2,7 @@ export * from "./auth";
 export * from "./mess";
 export * from "./members";
 export * from "./meals";
+export * from "./bazaars";
 export * from "./client";
 export * from "./config";
 export * from "./types";

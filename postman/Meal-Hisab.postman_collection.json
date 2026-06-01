@@ -1,8 +1,8 @@
 {
   "info": {
-    "_postman_id": "8f28a85c-3e86-449a-94e7-fb14f2e11ee7",
+    "_postman_id": "9b987f09-6c45-4966-af2a-3bb050fc54b5",
     "name": "Meal Hisab",
-    "description": "Postman collection for the Meal Hisab multi-tenant backend.\n\n**Auth**\n- Phone + password login\n- Bearer token at collection level (`{{accessToken}}`)\n\n**Tenant identification**\n- Every mess-scoped endpoint requires header: `X-MessID: {{messId}}`\n- Mess id is **not** sent in the URL — only in the `X-MessID` header\n- The collection pre-request script auto-attaches this header for tenant routes under `/messes/...` (excluding list/create)\n- Run **Create Mess** first — it saves `{{messId}}` automatically\n- Use the **Tenant Identification** folder to verify guard behaviour (400/404 cases)\n\n**One mess per user**\n- A user may belong to only one mess at a time (OWNER, MANAGER, or MEMBER).\n- Leave the current mess (`POST /messes/leave`) before creating or joining another.\n- Owners must transfer ownership before leaving.\n- Super admins are exempt from the one-mess rule.\n\n**Endpoint map (tenant routes)**\n- Mess: `/messes/current`, `/messes/stats`\n- Members: `/messes/members`, `/messes/leave`, `/messes/transfer-ownership`\n- Meals: `/messes/meals/daily`, `/messes/meals/summary`, `/messes/meals`, `/messes/meals/:mealEntryId`\n- Bazaar: `/messes/bazaar`, `/messes/bazaar/:bazaarId`\n- Payments: `/messes/payments`, `/messes/payments/:paymentId`\n- Expenses: `/messes/expenses`, `/messes/expenses/:expenseId`\n- Reports: `/messes/reports/meal-rate`, `/messes/reports/members`, `/messes/reports/member-ledger/:memberId`\n- Monthly closings: `/messes/monthly-closings`, `/messes/monthly-closings/:closingId`\n\n**Workflow**\n1. Register or Login\n2. Create Mess → sets `{{messId}}`\n3. Call tenant endpoints (Member, Meals, Bazaar, Payments, etc.)",
+    "description": "Postman collection for the Meal Hisab multi-tenant backend.\n\n**Auth**\n- Phone + password login\n- Bearer token at collection level (`{{accessToken}}`)\n\n**Tenant identification**\n- Every mess-scoped endpoint requires header: `X-MessID: {{messId}}`\n- Mess id is **not** sent in the URL — only in the `X-MessID` header\n- The collection pre-request script auto-attaches this header for tenant routes under `/messes/...` (excluding list/create)\n- Run **Create Mess** first — it saves `{{messId}}` automatically\n- Use the **Tenant Identification** folder to verify guard behaviour (400/404 cases)\n\n**One mess per user**\n- A user may belong to only one mess at a time (OWNER, MANAGER, or MEMBER).\n- Leave the current mess (`POST /messes/leave`) before creating or joining another.\n- Owners must transfer ownership before leaving.\n- Super admins are exempt from the one-mess rule.\n\n**Endpoint map (tenant routes)**\n- Mess: `/messes/current`, `/messes/stats`\n- Members: `/messes/members`, `/messes/leave`, `/messes/transfer-ownership`\n- Meals: `/messes/meals/daily`, `/messes/meals/summary`, `/messes/meals`, `/messes/meals/:mealEntryId`\n- Bazaar: `/messes/bazaars`, `/messes/bazaars/summary`, `/messes/bazaars/:bazaarEntryId`\n- Payments: `/messes/payments`, `/messes/payments/:paymentId`\n- Expenses: `/messes/expenses`, `/messes/expenses/:expenseId`\n- Reports: `/messes/reports/meal-rate`, `/messes/reports/members`, `/messes/reports/member-ledger/:memberId`\n- Monthly closings: `/messes/monthly-closings`, `/messes/monthly-closings/:closingId`\n\n**Workflow**\n1. Register or Login\n2. Create Mess → sets `{{messId}}`\n3. Call tenant endpoints (Member, Meals, Bazaar, Payments, etc.)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "35194269"
   },
@@ -597,10 +597,13 @@
                   "pm.test('Response contains current month stats', () => {",
                   "    const json = pm.response.json();",
                   "    pm.expect(json.success).to.eql(true);",
-                  "    pm.expect(json.data).to.have.property('period');",
+                  "    pm.expect(json.data).to.have.property('from');",
+                  "    pm.expect(json.data).to.have.property('to');",
                   "    pm.expect(json.data).to.have.property('activeMemberCount');",
                   "    pm.expect(json.data).to.have.property('totalMeals');",
                   "    pm.expect(json.data).to.have.property('totalBazaarCost');",
+                  "    pm.expect(json.data).to.have.property('totalExtraExpense');",
+                  "    pm.expect(json.data).to.have.property('totalPayments');",
                   "    pm.expect(json.data).to.have.property('mealRate');",
                   "});"
                 ]
@@ -630,7 +633,7 @@
                 "stats"
               ]
             },
-            "description": "**Endpoint**\n- `GET /messes/stats`\n\nQuick current-month summary for the mess dashboard:\n- `activeMemberCount`\n- `totalMeals` (sum of breakfast + lunch + dinner for the month)\n- `totalBazaarCost`\n- `totalExtraExpense`\n- `totalPayments`\n- `mealRate` = `totalBazaarCost / totalMeals` (0 when no meals)\n\nFor frozen monthly reports use the Monthly Closing module.\n\n**Required tenant header**\n- `X-MessID: {{messId}}` — required on every mess-scoped request. Set automatically from collection variables after **Create Mess**."
+            "description": "**Endpoint**\n- `GET /messes/stats`\n\nQuick current-month summary for the mess dashboard. Aggregates meals, bazaar, expenses, and payments for the **current calendar month** (UTC).\n\n**Response:** `from`, `to` (month bounds), `activeMemberCount`, `totalMeals`, `totalBazaarCost`, `totalExtraExpense`, `totalPayments`, `mealRate` = `totalBazaarCost / totalMeals` (0 when no meals).\n\nFor frozen monthly reports use the Monthly Closing module.\n\n**Required tenant header**\n- `X-MessID: {{messId}}` — required on every mess-scoped request. Set automatically from collection variables after **Create Mess**."
           },
           "response": []
         },
@@ -1457,6 +1460,272 @@
         }
       ],
       "description": "Daily meal tracking for mess members.\n\n**Routes**\n- `GET /messes/meals/daily` — daily sheet\n- `PUT /messes/meals/daily` — bulk upsert\n- `GET /messes/meals/summary` — period totals\n- `GET /messes/meals` — date range list\n- `PATCH/DELETE /messes/meals/:mealEntryId` — single entry corrections\n\n**Access:** Reads for any mess member (member role sees own data only). Writes require Owner or Manager."
+    },
+    {
+      "name": "Bazaar",
+      "item": [
+        {
+          "name": "Create Bazaar Entry",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201 Created', () => { pm.response.to.have.status(201); });",
+                  "pm.test('Response contains bazaar entry', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.data).to.have.property('id');",
+                  "    pm.expect(json.data).to.have.property('bazaarDate');",
+                  "    pm.expect(json.data).to.have.property('totalAmount');",
+                  "    pm.expect(json.data).to.have.property('buyer');",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "    const { data } = pm.response.json();",
+                  "    if (data?.id) {",
+                  "        pm.collectionVariables.set('bazaarEntryId', data.id);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-MessID",
+                "value": "{{messId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"bazaarDate\": \"{{bazaarDate}}\",\n    \"buyerMemberId\": \"{{memberId}}\",\n    \"totalAmount\": 1200,\n    \"note\": \"Rice, fish, vegetables\"\n}"
+            },
+            "url": {
+              "raw": "{{apiBaseUrl}}/messes/bazaars",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "messes",
+                "bazaars"
+              ]
+            },
+            "description": "**Endpoint:** `POST /messes/bazaars`\n\nLog a market/shopping trip: date, buyer member, total amount, optional note.\n\n**Access:** Owner or Manager only.\n\n**Body:** `bazaarDate` (YYYY-MM-DD), `buyerMemberId`, `totalAmount` (> 0), optional `note`."
+          },
+          "response": []
+        },
+        {
+          "name": "List Bazaar Entries",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-MessID",
+                "value": "{{messId}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/messes/bazaars?from={{bazaarFromDate}}&to={{bazaarToDate}}",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "messes",
+                "bazaars"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "{{bazaarFromDate}}"
+                },
+                {
+                  "key": "to",
+                  "value": "{{bazaarToDate}}"
+                },
+                {
+                  "key": "buyerMemberId",
+                  "value": "{{memberId}}",
+                  "description": "Optional — enable after Add Member to filter by buyer.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "**Endpoint:** `GET /messes/bazaars?from=&to=&buyerMemberId=`\n\nReturns bazaar entries in a date range with buyer details, sorted by date desc. `buyerMemberId` is optional — enable the query param after **Add Member** (invalid id returns 400).\n\n**Access:** Any active mess member."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Bazaar Summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-MessID",
+                "value": "{{messId}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/messes/bazaars/summary?from={{bazaarFromDate}}&to={{bazaarToDate}}",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "messes",
+                "bazaars",
+                "summary"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "{{bazaarFromDate}}"
+                },
+                {
+                  "key": "to",
+                  "value": "{{bazaarToDate}}"
+                }
+              ]
+            },
+            "description": "**Endpoint:** `GET /messes/bazaars/summary?from=&to=`\n\nPeriod totals with `byBuyer[]` and `byDate[]` breakdowns for meal rate and bazaar credit prep.\n\n**Access:** Any active mess member."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Bazaar Entry Detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-MessID",
+                "value": "{{messId}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/messes/bazaars/{{bazaarEntryId}}",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "messes",
+                "bazaars",
+                "{{bazaarEntryId}}"
+              ]
+            },
+            "description": "**Endpoint:** `GET /messes/bazaars/:bazaarEntryId`\n\nFetch a single bazaar entry with buyer summary.\n\n**Access:** Any active mess member."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Bazaar Entry",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-MessID",
+                "value": "{{messId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"totalAmount\": 1350,\n    \"note\": \"Rice, fish, vegetables, eggs\"\n}"
+            },
+            "url": {
+              "raw": "{{apiBaseUrl}}/messes/bazaars/{{bazaarEntryId}}",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "messes",
+                "bazaars",
+                "{{bazaarEntryId}}"
+              ]
+            },
+            "description": "**Endpoint:** `PATCH /messes/bazaars/:bazaarEntryId`\n\nPartial update: `bazaarDate`, `buyerMemberId`, `totalAmount`, `note`.\n\n**Access:** Owner or Manager only."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Bazaar Entry",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-MessID",
+                "value": "{{messId}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/messes/bazaars/{{bazaarEntryId}}",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "messes",
+                "bazaars",
+                "{{bazaarEntryId}}"
+              ]
+            },
+            "description": "**Endpoint:** `DELETE /messes/bazaars/:bazaarEntryId`\n\nDelete a single bazaar entry.\n\n**Access:** Owner or Manager only."
+          },
+          "response": []
+        }
+      ],
+      "description": "Market/shopping cost tracking for meal rate and bazaar credit.\n\n**Routes**\n- `POST /messes/bazaars` — create entry\n- `GET /messes/bazaars` — date range list\n- `GET /messes/bazaars/summary` — period totals with byBuyer/byDate\n- `GET /messes/bazaars/:bazaarEntryId` — single entry detail\n- `PATCH/DELETE /messes/bazaars/:bazaarEntryId` — corrections\n\n**Access:** Reads for any active mess member. Writes require Owner or Manager.",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Align bazaar date variables with current UTC month (matches GET /messes/stats)",
+              "const now = new Date();",
+              "const y = now.getUTCFullYear();",
+              "const m = now.getUTCMonth();",
+              "const pad = (n) => String(n).padStart(2, '0');",
+              "const from = `${y}-${pad(m + 1)}-01`;",
+              "const lastDay = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();",
+              "const to = `${y}-${pad(m + 1)}-${pad(lastDay)}`;",
+              "const today = `${y}-${pad(m + 1)}-${pad(now.getUTCDate())}`;",
+              "pm.collectionVariables.set('bazaarFromDate', from);",
+              "pm.collectionVariables.set('bazaarToDate', to);",
+              "pm.collectionVariables.set('bazaarDate', today);"
+            ]
+          }
+        }
+      ]
     }
   ],
   "auth": {
@@ -1676,24 +1945,24 @@
       "description": "Sample upper-bound date (YYYY-MM-DD) used in List Meals."
     },
     {
-      "key": "bazaarId",
+      "key": "bazaarEntryId",
       "value": "",
-      "description": "Active bazaar entry id, saved automatically after Create Bazaar."
+      "description": "Active bazaar entry id, saved automatically after Create Bazaar Entry."
     },
     {
       "key": "bazaarDate",
-      "value": "2026-05-24",
-      "description": "Sample bazaar date (YYYY-MM-DD) used for Create Bazaar."
+      "value": "",
+      "description": "Bazaar entry date (YYYY-MM-DD). Set automatically by the Bazaar folder pre-request script to today (UTC)."
     },
     {
       "key": "bazaarFromDate",
-      "value": "2026-05-01",
-      "description": "Sample lower-bound date (YYYY-MM-DD) used in List Bazaar."
+      "value": "",
+      "description": "Period lower bound (YYYY-MM-DD). Set automatically by the Bazaar folder pre-request script to the first day of the current UTC month."
     },
     {
       "key": "bazaarToDate",
-      "value": "2026-05-31",
-      "description": "Sample upper-bound date (YYYY-MM-DD) used in List Bazaar."
+      "value": "",
+      "description": "Period upper bound (YYYY-MM-DD). Set automatically by the Bazaar folder pre-request script to the last day of the current UTC month."
     },
     {
       "key": "paymentId",

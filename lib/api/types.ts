@@ -161,6 +161,60 @@ export interface MealListResponse {
   entries: MealEntry[];
 }
 
+export interface BazaarBuyer {
+  memberId: string;
+  fullName: string;
+  phone?: string | null;
+  avatarUrl?: string | null;
+  roomNo?: string | null;
+}
+
+export interface BazaarEntry {
+  id: string;
+  bazaarDate: string;
+  totalAmount: number;
+  note?: string | null;
+  buyer: BazaarBuyer;
+}
+
+export interface BazaarListResponse {
+  from: string;
+  to: string;
+  entries: BazaarEntry[];
+}
+
+export interface BazaarPeriodSummary {
+  from: string;
+  to: string;
+  totalAmount: number;
+  entryCount: number;
+  byBuyer: {
+    memberId: string;
+    fullName: string;
+    totalAmount: number;
+    entryCount: number;
+  }[];
+  byDate: {
+    date: string;
+    totalAmount: number;
+    entryCount?: number;
+  }[];
+}
+
+export interface CreateBazaarInput {
+  bazaarDate: string;
+  buyerMemberId: string;
+  totalAmount: number;
+  note?: string;
+}
+
+export interface UpdateBazaarInput {
+  bazaarDate?: string;
+  buyerMemberId?: string;
+  totalAmount?: number;
+  note?: string | null;
+}
+
 export interface LeaveMessResponse {
   messId: string;
   leftAt: string;

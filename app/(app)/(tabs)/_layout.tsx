@@ -59,6 +59,15 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
+        name="bazaar"
+        options={{
+          title: "Bazaar",
+          tabBarIcon: ({ color }) => (
+            <IconSymbol size={22} name="cart.fill" color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="members"
         options={{
           title: "Members",

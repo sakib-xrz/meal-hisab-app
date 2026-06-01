@@ -6,6 +6,15 @@ import {
 } from "date-fns";
 
 const API_DATE_RE = /^(\d{4}-\d{2}-\d{2})/;
+const API_DATE_ONLY_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+export function isValidApiDate(dateStr: string): boolean {
+  const normalized = normalizeApiDate(dateStr);
+  if (!API_DATE_ONLY_RE.test(normalized)) return false;
+  const [year, month, day] = normalized.split("-").map(Number);
+  const d = new Date(year, month - 1, day);
+  return !Number.isNaN(d.getTime());
+}
 
 /**
  * Normalize API date/datetime strings to a calendar date (yyyy-MM-dd).
@@ -30,7 +39,8 @@ export function normalizeApiDate(value: string): string {
 }
 
 /** Parse yyyy-MM-dd as a local calendar date (no timezone shift). */
-export function parseApiDate(dateStr: string): Date {
+export function parseApiDate(dateStr: string, fallback: Date = new Date()): Date {
+  if (!isValidApiDate(dateStr)) return fallback;
   const normalized = normalizeApiDate(dateStr);
   const [year, month, day] = normalized.split("-").map(Number);
   return new Date(year, month - 1, day);
@@ -41,10 +51,12 @@ export function toApiDate(date: Date): string {
 }
 
 export function formatDisplayDate(dateStr: string): string {
+  if (!isValidApiDate(dateStr)) return "Choose a date";
   return format(parseApiDate(dateStr), "EEE, MMM d, yyyy");
 }
 
 export function formatShortDate(dateStr: string): string {
+  if (!isValidApiDate(dateStr)) return "—";
   return format(parseApiDate(dateStr), "MMM d, yyyy");
 }
 

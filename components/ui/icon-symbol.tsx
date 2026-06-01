@@ -10,6 +10,7 @@ const MAPPING = {
   "chevron.left.forwardslash.chevron.right": "code",
   "chevron.right": "chevron-right",
   "fork.knife": "restaurant",
+  "cart.fill": "shopping-cart",
   "person.2.fill": "people",
   "gearshape.fill": "settings",
 } as const satisfies Record<string, MaterialIconName>;

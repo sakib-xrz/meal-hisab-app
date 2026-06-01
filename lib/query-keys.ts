@@ -17,4 +17,18 @@ export const queryKeys = {
     list: (from: string, to: string, memberId?: string) =>
       [...queryKeys.meals.all, "list", from, to, memberId ?? "all"] as const,
   },
+  bazaars: {
+    all: ["bazaars"] as const,
+    list: (from: string, to: string, buyerMemberId?: string) =>
+      [
+        ...queryKeys.bazaars.all,
+        "list",
+        from,
+        to,
+        buyerMemberId ?? "all",
+      ] as const,
+    summary: (from: string, to: string) =>
+      [...queryKeys.bazaars.all, "summary", from, to] as const,
+    detail: (id: string) => [...queryKeys.bazaars.all, "detail", id] as const,
+  },
 } as const;
