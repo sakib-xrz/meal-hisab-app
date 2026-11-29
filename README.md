@@ -1,50 +1,59 @@
-# Welcome to your Expo app 👋
+# Meal Hisab
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A React Native app for running a shared mess (a group of people who share housing and meals). It tracks how many meals each member eats and how much each member spends on bazaar (groceries), so the mess can work out its meal rate and who owes what.
 
-## Get started
+**Status: in progress.** Sign-up, mess setup, members, meals and bazaar work end to end. Other expenses, payments and monthly closing are not built yet.
 
-1. Install dependencies
+The API lives in [meal-hisab-backend](https://github.com/sakib-xrz/meal-hisab-backend) (Express, Prisma, PostgreSQL).
+
+## Features
+
+- **Accounts:** sign up and log in with a Bangladeshi phone number and password. The session token is kept in `expo-secure-store`.
+- **Mess setup:** create a mess, manage members, and transfer ownership. A member can be added by scanning the QR code on their profile.
+- **Meals:** a daily sheet with a stepper per member, saved in one request. Includes meal history and a summary for any date range.
+- **Bazaar:** log each market trip with date, buyer, amount and note. Includes a ledger and a summary by buyer and by date.
+- **Roles:** owners and managers can edit; members can only view.
+
+## Stack
+
+- Expo SDK 54, React Native 0.81, Expo Router (file-based routes)
+- TanStack Query for server state
+- React Hook Form with Zod validation
+- Uniwind (Tailwind CSS v4) for styling, `@gorhom/bottom-sheet` for sheets
+- `expo-camera` for QR scanning
+
+## Run locally
+
+1. Start the backend from [meal-hisab-backend](https://github.com/sakib-xrz/meal-hisab-backend).
+2. Install dependencies:
 
    ```bash
    npm install
    ```
 
-2. Start the app
+3. Point the app at the API in a `.env` file. If you leave it out, the app uses your dev machine's address on port 8000.
+
+   ```bash
+   EXPO_PUBLIC_API_URL=http://<your-ip>:8000
+   ```
+
+4. Start Expo and open the app in Expo Go or an emulator:
 
    ```bash
    npx expo start
    ```
 
-In the output, you'll find options to open the app in a
+## Project structure
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
 ```
-
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+app/
+  (auth)/          login and register
+  (onboarding)/    create a mess
+  (app)/(tabs)/    home, meals, bazaar, members, settings
+  (app)/meals/     meal detail, history, summary
+  (app)/bazaar/    add entry, entry detail, summary
+  (app)/members/   add member, member detail
+components/ui/     shared UI (cards, sheets, steppers, QR scanner)
+lib/api/           API client, config and types
+lib/queries/       TanStack Query hooks per feature
+```
